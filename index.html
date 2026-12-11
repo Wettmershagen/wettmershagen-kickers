@@ -47,8 +47,6 @@ button{border:0;border-radius:10px;padding:13px 15px;font-weight:bold;font-size:
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .actions button{flex:1}
 .notice{font-size:12px;color:#687b70;text-align:center;padding:12px}
-.install-app{display:block;margin:14px auto 0;background:#fff;color:#153b2a;border:2px solid #d4e6d9;border-radius:999px;padding:10px 18px;font-size:14px}
-.install-app:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -60,7 +58,6 @@ button{border:0;border-radius:10px;padding:13px 15px;font-weight:bold;font-size:
 <p>TEAM-AUSLOSUNG</p>
 </div>
 </div>
-<button class="install-app" id="installBtn" type="button">📲 App installieren</button>
 </header>
 <main>
 <section class="card">
@@ -213,33 +210,6 @@ document.getElementById("allBtn").addEventListener("click",()=>{
 document.getElementById("noneBtn").addEventListener("click",()=>{
  players.forEach(p=>p.present=false);save();render();
 });
-
-let deferredInstallPrompt=null;
-const installBtn=document.getElementById("installBtn");
-const isAppInstalled=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-if(isAppInstalled())installBtn.hidden=true;
-window.addEventListener("beforeinstallprompt",event=>{
- event.preventDefault();
- deferredInstallPrompt=event;
- installBtn.textContent="📲 App installieren";
-});
-installBtn.addEventListener("click",async()=>{
- if(isAppInstalled()){installBtn.hidden=true;return;}
- if(deferredInstallPrompt){
-  deferredInstallPrompt.prompt();
-  const choice=await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt=null;
-  if(choice.outcome==="accepted")installBtn.hidden=true;
-  return;
- }
- const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
- if(isIOS){
-  alert("So installierst du die Kickers-App:\\n1. Tippe unten/im Browser auf „Teilen“ (Quadrat mit Pfeil).\\n2. Wähle „Zum Home-Bildschirm“.\\n3. Tippe auf „Hinzufügen“.\\n\\nZum Entfernen das App-Symbol auf dem Home-Bildschirm gedrückt halten und „Lesezeichen löschen“ bzw. „App entfernen“ wählen.");
- }else{
-  alert("So installierst du die Kickers-App:\\nÖffne das Browser-Menü (⋮ oder Teilen) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.\\n\\nZum Entfernen kannst du die installierte App wie gewohnt über die App-Verwaltung deines Geräts deinstallieren.");
- }
-});
-window.addEventListener("appinstalled",()=>{installBtn.hidden=true;deferredInstallPrompt=null;});
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
