@@ -1,3 +1,31 @@
 {
-  "name":"Wettmershagen Kickers","short_name":"Kickers","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#edf2ee","theme_color":"#153b2a","description":"Die Fußball-Team-Auslosung der Wettmershagen Kickers","icons":[{"src":"./vereinswappen.png","sizes":"99x99","type":"image/png","purpose":"any"}]
+  "id": "./",
+  "name": "Wettmershagen Kickers",
+  "short_name": "Kickers",
+  "description": "Die Fußball-Team-Auslosung der Wettmershagen Kickers",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#edf2ee",
+  "theme_color": "#153b2a",
+  "categories": [
+    "sports",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./vereinswappen.png",
+      "sizes": "99x99",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }
