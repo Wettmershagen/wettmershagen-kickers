@@ -64,8 +64,9 @@ button{border:0;border-radius:10px;padding:13px 15px;font-weight:bold;font-size:
 </header>
 <main>
 <section class="card">
-<h2>👥 Spielerverwaltung</h2>
+<div class="section-heading"><h2>👥 Spielerverwaltung</h2><button class="secondary toggle-players" id="togglePlayersBtn" type="button" aria-expanded="true" aria-controls="playerManagement">Einklappen ▲</button></div>
 <div class="count" id="count">0 Spieler · 0 anwesend</div>
+<div id="playerManagement">
 <div id="players"></div>
 <div style="margin-top:14px">
 <input id="newName" type="text" placeholder="Neuen Spielernamen eingeben">
@@ -74,6 +75,7 @@ button{border:0;border-radius:10px;padding:13px 15px;font-weight:bold;font-size:
 <div class="actions">
 <button class="secondary" id="allBtn">Alle auswählen</button>
 <button class="secondary" id="noneBtn">Alle abwählen</button>
+</div>
 </div>
 </section>
 <section class="card">
