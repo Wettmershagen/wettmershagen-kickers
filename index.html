@@ -222,14 +222,20 @@ window.addEventListener("beforeinstallprompt",event=>{
  installBtn.textContent="📲 App installieren";
 });
 installBtn.addEventListener("click",async()=>{
- if(!deferredInstallPrompt){
-  alert("Zum Installieren bitte Chrome-Menü (⋮) öffnen und „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.");
+ if(isAppInstalled()){installBtn.hidden=true;return;}
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  if(choice.outcome==="accepted")installBtn.hidden=true;
   return;
  }
- deferredInstallPrompt.prompt();
- const choice=await deferredInstallPrompt.userChoice;
- deferredInstallPrompt=null;
- if(choice.outcome==="accepted")installBtn.hidden=true;
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(isIOS){
+  alert("So installierst du die Kickers-App:\\n1. Tippe unten/im Browser auf „Teilen“ (Quadrat mit Pfeil).\\n2. Wähle „Zum Home-Bildschirm“.\\n3. Tippe auf „Hinzufügen“.\\n\\nZum Entfernen das App-Symbol auf dem Home-Bildschirm gedrückt halten und „Lesezeichen löschen“ bzw. „App entfernen“ wählen.");
+ }else{
+  alert("So installierst du die Kickers-App:\\nÖffne das Browser-Menü (⋮ oder Teilen) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.\\n\\nZum Entfernen kannst du die installierte App wie gewohnt über die App-Verwaltung deines Geräts deinstallieren.");
+ }
 });
 window.addEventListener("appinstalled",()=>{installBtn.hidden=true;deferredInstallPrompt=null;});
 
