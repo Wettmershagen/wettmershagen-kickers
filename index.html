@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#153b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wettmershagen Kickers">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Wettmershagen Kickers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2ee;color:#183325;font-family:Arial,sans-serif}
+header{background:#153b2a;color:white;text-align:center;padding:27px 12px}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0;color:#d4e6d9}
+main{max-width:650px;margin:20px auto;padding:0 14px}
+.card{background:white;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 9px #0000000c}
+h2{font-size:19px;margin:0 0 14px}
+input[type=text]{width:100%;padding:12px;border:1px solid #bbc9bf;border-radius:9px;font-size:16px}
+button{border:0;border-radius:10px;padding:13px 15px;font-weight:bold;font-size:15px;cursor:pointer}
+.add{background:#e2eee5;color:#153b2a;width:100%;margin-top:9px}
+.draw{background:#167544;color:white;width:100%;font-size:18px;margin-top:12px}
+.secondary{background:#e8eee9;color:#183325}
+.player{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #edf0ed}
+.player input{width:21px;height:21px;accent-color:#167544}
+.player label{flex:1;font-size:16px}
+.delete{background:transparent;color:#9b4a4a;padding:7px}
+.count{color:#597263;font-size:14px;margin-bottom:8px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.team{border-radius:12px;padding:14px;min-width:0}
+.team.one{background:#e3f2e7}
+.team.two{background:#e4edfa}
+.team h3{margin:0 0 12px;font-size:17px}
+.team p{margin:8px 0;overflow-wrap:anywhere}
+.team.one h3{color:#17643a}
+.team.two h3{color:#245a9a}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
+.notice{font-size:12px;color:#687b70;text-align:center;padding:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ WETTMERSHAGEN KICKERS</h1>
+<p>TEAM-AUSLOSUNG</p>
+</header>
+<main>
+<section class="card">
+<h2>👥 Spielerverwaltung</h2>
+<div class="count" id="count">0 Spieler · 0 anwesend</div>
+<div id="players"></div>
+<div style="margin-top:14px">
+<input id="newName" type="text" placeholder="Neuen Spielernamen eingeben">
+<button class="add" id="addBtn">＋ Spieler hinzufügen</button>
+</div>
+<div class="actions">
+<button class="secondary" id="allBtn">Alle auswählen</button>
+<button class="secondary" id="noneBtn">Alle abwählen</button>
+</div>
+</section>
+<section class="card">
+<h2>🏆 Eure Teams</h2>
+<div id="result" style="color:#687b70">Noch keine Auslosung durchgeführt.</div>
+<button class="draw" id="drawBtn">🎲 TEAMS AUSLOSEN</button>
+<div class="actions">
+<button class="secondary" id="againBtn">↻ Neu auslosen</button>
+<button class="secondary" id="resetBtn">Ergebnis löschen</button>
+</div>
+</section>
+<div class="notice">Wettmershagen Kickers · Eure Freizeitmannschaft</div>
+</main>
+<script>
+const KEY="wettmershagen-kickers-players-v1";
+let players=[];
+let result=null;
+
+function load(){
+ try{players=JSON.parse(localStorage.getItem(KEY))||[]}
+ catch(e){players=[]}
+ render();
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(players));
+}
+function render(){
+ const list=document.getElementById("players");
+ list.innerHTML="";
+ players.forEach((p,i)=>{
+  const row=document.createElement("div");
+  row.className="player";
+  const check=document.createElement("input");
+  check.type="checkbox";
+  check.checked=p.present;
+  check.id="p"+i;
+  check.addEventListener("change",()=>{
+   players[i].present=check.checked;
+   save();updateCount();
+  });
+  const label=document.createElement("label");
+  label.htmlFor="p"+i;
+  label.textContent=p.name;
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="✕";
+  del.title="Spieler entfernen";
+  del.addEventListener("click",()=>{
+   players.splice(i,1);save();render();result=null;
+   document.getElementById("result").textContent="Noch keine Auslosung durchgeführt.";
+  });
+  row.append(check,label,del);
+  list.appendChild(row);
+ });
+ updateCount();
+}
+function updateCount(){
+ const present=players.filter(p=>p.present).length;
+ document.getElementById("count").textContent=
+ players.length+" Spieler · "+present+" anwesend";
+}
+function addPlayer(){
+ const field=document.getElementById("newName");
+ const name=field.value.trim();
+ if(!name)return;
+ if(players.some(p=>p.name.toLowerCase()===name.toLowerCase())){
+  alert("Dieser Name ist bereits vorhanden.");return;
+ }
+ players.push({name,present:false});
+ field.value="";
+ save();render();field.focus();
+}
+function shuffle(array){
+ for(let i=array.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [array[i],array[j]]=[array[j],array[i]];
+ }
+ return array;
+}
+function draw(){
+ const active=players.filter(p=>p.present).map(p=>p.name);
+ if(active.length<2){
+  alert("Bitte mindestens zwei Spieler als anwesend markieren.");return;
+ }
+ shuffle(active);
+ result=[[],[]];
+ active.forEach((name,i)=>result[i%2].push(name));
+ showResult();
+}
+function showResult(){
+ const box=document.getElementById("result");
+ box.innerHTML="";
+ const grid=document.createElement("div");
+ grid.className="teams";
+ ["one","two"].forEach((style,i)=>{
+  const team=document.createElement("div");
+  team.className="team "+style;
+  const heading=document.createElement("h3");
+  heading.textContent=(i===0?"🟢 TEAM 1":"🔵 TEAM 2")+
+    " ("+result[i].length+")";
+  team.appendChild(heading);
+  result[i].forEach((name,n)=>{
+   const p=document.createElement("p");
+   p.textContent=(n+1)+". "+name;
+   team.appendChild(p);
+  });
+  grid.appendChild(team);
+ });
+ box.appendChild(grid);
+}
+document.getElementById("addBtn").addEventListener("click",addPlayer);
+document.getElementById("newName").addEventListener("keydown",e=>{
+ if(e.key==="Enter")addPlayer();
+});
+document.getElementById("drawBtn").addEventListener("click",draw);
+document.getElementById("againBtn").addEventListener("click",()=>{
+ if(result)draw();else alert("Bitte zuerst Teams auslosen.");
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ result=null;
+ document.getElementById("result").textContent="Noch keine Auslosung durchgeführt.";
+});
+document.getElementById("allBtn").addEventListener("click",()=>{
+ players.forEach(p=>p.present=true);save();render();
+});
+document.getElementById("noneBtn").addEventListener("click",()=>{
+ players.forEach(p=>p.present=false);save();render();
+});
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js").catch(console.error);
+ });
+}
+load();
+</script>
+</body>
+</html>
