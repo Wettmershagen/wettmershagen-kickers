@@ -1,4 +1,4 @@
-const CACHE="wettmershagen-kickers-v5";
+const CACHE="wettmershagen-kickers-v6";
 const FILES=["./","./index.html","./manifest.webmanifest","./vereinswappen.png","./app-icon.svg","./app-icon-192.svg","./app-icon-512.svg"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));self.skipWaiting();});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim();});
