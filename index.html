@@ -7,9 +7,6 @@
 <meta name="theme-color" content="#153b2a">
 <link rel="icon" type="image/png" href="./vereinswappen.png">
 <link rel="apple-touch-icon" href="./vereinswappen.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Wettmershagen Kickers">
-<link rel="manifest" href="manifest.webmanifest">
 <title>Wettmershagen Kickers</title>
 <style>
 *{box-sizing:border-box}
@@ -216,6 +213,17 @@ if("serviceWorker" in navigator){
   navigator.serviceWorker.register("./sw.js").catch(console.error);
  });
 }
+
+/* Verhindert und entfernt den Installieren-Hinweis */
+window.addEventListener("beforeinstallprompt", event => event.preventDefault());
+function removeInstallButton(root=document) {
+ root.querySelectorAll("button,a,[role=button]").forEach(el => {
+  if ((el.textContent || "").replace(/\s+/g," ").trim().toLowerCase().includes("app installieren")) el.remove();
+ });
+}
+removeInstallButton();
+new MutationObserver(() => removeInstallButton()).observe(document.documentElement,{childList:true,subtree:true});
+
 load();
 </script>
 </body>
